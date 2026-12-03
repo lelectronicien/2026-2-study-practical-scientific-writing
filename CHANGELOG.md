@@ -1,3 +1,4 @@
+
 # [6.0.0](https://gitverse.ru/ricklubin/2026-2-study-practical-scientific-writing/compare/v5.0.0...v6.0.0) (2026-11-19)
 
 ### Features
