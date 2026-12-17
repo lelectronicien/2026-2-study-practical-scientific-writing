@@ -1,3 +1,8 @@
+# [6.0.0](https://gitverse.ru/ricklubin/2026-2-study-practical-scientific-writing/compare/v7.0.0...v6.0.0) (2026-12-17)
+
+### Features
+
+* **main:** Midterm assessment ([f1d83aa](https://gitverse.ru/ricklubin/2026-2-study-practical-scientific-writing/commits/f1d83aa095d7081b79f001905adb374b14fa6c78))
 
 # [6.0.0](https://gitverse.ru/ricklubin/2026-2-study-practical-scientific-writing/compare/v5.0.0...v6.0.0) (2026-11-19)
 

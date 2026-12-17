@@ -1,0 +1,146 @@
+\documentclass[3p,10pt,numbers]{elsarticle}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\begin{frontmatter}
+  \title{Statistical Methods for Analyzing Price Dynamics and Trading Volumes in the
+    Cryptocurrency Market}
+  \author{Lubin Rick Tienson}
+  \address{Department of Probability Theory and Cyber Security, Faculty of Sciences, RUDN
+    University, Moscow, Russia}
+  \date{2026}
+
+  \begin{abstract}
+    This study examines the relationship between daily returns and trading volume for
+    Bitcoin and Ethereum using Coin Metrics data from January 2018 to May 2026.
+    Stationarity tests, robust regressions, Granger causality, quantile regression and
+    GARCH models distinguish directional predictability from volatility effects. Detrended
+    volume correlates with absolute returns (0.437 for Bitcoin and 0.408 for Ethereum),
+    but not with signed returns. Lagged volume widens both tails of the conditional return
+    distribution without significantly affecting its median. Adding lagged volume to GARCH
+    does not significantly improve out-of-sample variance forecasts. The results suggest
+    that volume reflects market activity rather than price direction.
+  \end{abstract}
+
+  \begin{keyword}
+    Cryptocurrency \sep
+    Trading volume \sep
+    Quantile regression \sep
+    GARCH \sep
+    Granger causality
+  \end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+The mixture of distributions hypothesis links trading activity and price variability to a
+common information flow \cite{clark}. Evidence from traditional markets indicates a
+positive association between volume and absolute price changes \cite{karpoff}.
+Cryptocurrency studies also show that conclusions depend on whether predictability is
+examined at the mean or across the return distribution \cite{balcilar,bouri}. This article
+condenses the author's thesis and examines whether these relationships persist in the more
+mature cryptocurrency market of 2018--2026.
+
+\section{Materials and Methods}
+Daily USD reference prices and reported spot volumes were obtained from the Coin Metrics
+Community Data archive \cite{coin}. The raw sample covers 1 January 2018 to 23 May 2026.
+After initialization of the 30-day volume measure, 3,035 observations per asset remain,
+starting on 31 January 2018.
+% Логарифмические доходности выражены в процентах.
+\begin{equation}
+  r_t = 100\ln(P_t/P_{t-1}).
+  \label{eq:return}
+\end{equation}
+Detrended log volume $dv_t$ is the residual of a quadratic time-trend regression of
+$\ln V_t$. Relative volume is $x_t=V_t/(\frac{1}{30}\sum_{j=1}^{30}V_{t-j})$. ADF and KPSS
+tests assess stationarity. Pearson and Spearman correlations and regressions with
+Newey--West errors assess contemporaneous association. VAR-based Granger tests
+\cite{granger} examine lagged predictability. Quantile regression \cite{koenker} and GARCH
+\cite{bollerslev} distinguish distributional and variance effects:
+% Выравнивание моделей по знаку равенства.
+\begin{align}
+  Q_{\tau}(r_t\mid dv_{t-1},r_{t-1}) &= a_\tau + b_\tau dv_{t-1} + c_\tau r_{t-1},
+  \label{eq:quantile}\\
+  h_t                              &= \omega + \alpha\varepsilon_{t-1}^{2} + \beta h_{t-1} + \gamma x_{t-k}.
+  \label{eq:garch}
+\end{align}
+Here $h_t$ is conditional variance, $\varepsilon_t=r_t-\mu$, and innovations follow a
+standardized Student-$t$ distribution. The baseline sets $\gamma=0$; extensions use $k=0$
+or $1$, with $\gamma\geq0$. Forecast parameters are estimated on 2018--2023 and fixed for
+the 874-day evaluation period in 2024--2026. MSE and QLIKE losses are compared using
+Diebold--Mariano tests \cite{dm}.
+
+\section{Results and Discussion}
+Returns from Eq.~\ref{eq:return} and transformed volume satisfy the thesis's stationarity
+criteria, unlike log price and log volume levels. Detrended Ethereum volume is borderline
+under KPSS ($p=0.062$). Table~\ref{tab:results} summarizes the principal findings. Heavy
+tails and significant ARCH effects motivate Student-$t$ volatility models. The association
+with absolute returns is positive, whereas signed-return correlations are close to zero.
+Wald tests of equal volume responses to positive and negative returns do not reject
+symmetry ($p=0.777$ and $0.481$).
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Statistic                         &    BTC &    ETH \\
+    \midrule
+    Mean return (\%)                  &  0.067 &  0.023 \\
+    Daily standard deviation (\%)     &  3.377 &  4.442 \\
+    Excess kurtosis                   &  15.43 &  11.63 \\
+    Pearson correlation: $r_t,dv_t$   & -0.022 & -0.024 \\
+    Pearson correlation: $|r_t|,dv_t$ &  0.437 &  0.408 \\
+    Granger $dv\to r$ ($p$-value)     &  0.546 &  0.569 \\
+    QLIKE: baseline GARCH             & 2.7951 & 3.5956 \\
+    QLIKE: lagged-volume GARCH-X      & 2.7968 & 3.5942 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Selected empirical results from the author's thesis.}
+  \label{tab:results}
+\end{table}
+Lagged volume does not Granger-cause signed returns at the 5\% level, but predicts
+absolute returns for both assets ($p<0.001$). Figure~\ref{fig:quantile} shows the
+coefficients $b_\tau$ in Eq.~\ref{eq:quantile}: negative in the lower tail, positive in
+the upper tail and insignificant at the median. This is consistent with volume predicting
+the magnitude rather than direction of future movements. The quantile specification does
+not control for past volatility, so part of the effect may reflect volatility clustering.
+% Подписи и метки расположены после графических объектов.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{quantiles.pdf}
+  \caption{Lagged-volume quantile coefficients and approximate 95\% confidence intervals,
+    reconstructed from thesis Table 4.6.}
+  \label{fig:quantile}
+\end{figure}
+Figure~\ref{fig:persistence} compares persistence $\alpha+\beta$ in Eq.~\ref{eq:garch}.
+Same-day volume sharply reduces persistence, consistent with \cite{lamoureux}, but leaves
+residual ARCH effects and is unavailable before the day ends. Lagged volume produces
+little change. Out-of-sample QLIKE differences are insignificant (BTC $p=0.485$; ETH
+$p=0.883$); MSE comparisons likewise show no significant improvement. Thus the tested
+GARCH-X specification provides no demonstrated incremental forecasting benefit.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{persistence.pdf}
+  \caption{Estimated volatility persistence across GARCH specifications, from thesis Table 4.7.}
+  \label{fig:persistence}
+\end{figure}
+
+\section{Conclusion}
+Trading volume is associated with the intensity of price movements rather than their
+direction. The results are similar for Bitcoin and Ethereum. Abnormal volume may indicate
+wider return tails, but the tested lagged-volume extension does not improve daily GARCH
+forecasts significantly. Limitations include potentially inflated reported volume, daily
+sampling, two assets and the absence of past-volatility controls in quantile regressions.
+The findings do not establish structural causality or generalize to all cryptocurrencies.
+
+\section*{Acknowledgments}
+The author acknowledges the academic guidance of Professor Sergey Ivanovich Matyushenko\
+at RUDN University.
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}
